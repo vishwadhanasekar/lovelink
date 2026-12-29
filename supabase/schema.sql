@@ -20,6 +20,9 @@ returns uuid language plpgsql security definer set search_path = '' as $$
 declare u uuid := auth.uid();
 begin
   if u is null then raise exception 'Sign in to publish'; end if;
+  if not exists (select 1 from auth.users where id = u and raw_app_meta_data ->> 'lovelink_creator' = 'true') then
+    raise exception 'This account is not approved for the private beta';
+  end if;
   if p_id is null or p_payload is null or p_has_pin is null or p_hint is null
     or octet_length(p_payload) not between 40 and 4194304 or char_length(p_hint) > 150
     or p_payload !~ '^[A-Za-z0-9_-]+$' then
